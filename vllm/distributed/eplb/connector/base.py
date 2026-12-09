@@ -8,18 +8,18 @@ fused into the map-and-record kernel. A *connector* plugs an external load
 balancer into that machinery at three points, without the balancer's code
 living in vLLM:
 
-* **placement** (L1): the :class:`AbstractEplbPolicy` an ``EplbState`` runs at
-  a rearrangement (:meth:`EplbConnectorBase.placement_policy`);
+* **placement** (L1): the `AbstractEplbPolicy` an `EplbState` runs at
+  a rearrangement (`EplbConnectorBase.placement_policy`);
 * **routing** (L2): which replica of a logical expert serves each token and
   which rank serves the shared expert, decided per forward and fed to the
-  existing fused kernel (:class:`EplbRoutingRuntimeBase`);
-* **lifecycle**: one object per engine core, bound by ``EplbState`` to its
+  existing fused kernel (`EplbRoutingRuntimeBase`);
+* **lifecycle**: one object per engine core, bound by `EplbState` to its
   maps, expert weights, staging buffer and communicator at construction and
   consulted by the router, the state and the model runner afterwards.
 
-Nothing here is active unless ``--eplb-config`` names a connector
-(``connector``, optionally ``connector_module_path`` for one outside the
-vLLM tree; ``policy: "evenmoe"`` is an alias for the built-in ``evenmoe`` connector).
+Nothing here is active unless `--eplb-config` names a connector
+(`connector`, optionally `connector_module_path` for one outside the
+vLLM tree; `policy: "evenmoe"` is an alias for the built-in `evenmoe` connector).
 The classmethods answer from configuration alone, before any engine exists,
 so config validation and layer construction can ask them; the instance
 methods need the bound engine.
@@ -62,16 +62,16 @@ class EplbRoutingCapabilities:
     supports_concurrent_microbatches: bool = True
     """Safe under dual-batch overlap (two micro-batches in flight per layer)."""
     graph_stability: str = "stable"
-    """``"stable"``, or ``"realloc_on_placement_change"`` when a committed
+    """`"stable"`, or `"realloc_on_placement_change"` when a committed
     placement can move the policy's buffers under a captured CUDA graph."""
 
 
 class EplbRoutingRuntimeBase(ABC):
-    """Per-engine routing runtime a connector binds at ``EplbState`` build.
+    """Per-engine routing runtime a connector binds at `EplbState` build.
 
-    The attributes mirror :class:`EplbRoutingCapabilities` for the bound
+    The attributes mirror `EplbRoutingCapabilities` for the bound
     policy; the framework reads them as plain attributes on the hot path.
-    Every hook other than :meth:`resolve_routing` defaults to a no-op, so a
+    Every hook other than `resolve_routing` defaults to a no-op, so a
     connector implements only what its policy uses.
     """
 
@@ -81,7 +81,7 @@ class EplbRoutingRuntimeBase(ABC):
     routes_shared_expert: bool = False
     dispatch_fixed_by_placement: bool = False
     """The replica choice is fixed by the committed placement, so the router
-    substitutes :meth:`fixed_dispatch_maps` for the per-forward call."""
+    substitutes `fixed_dispatch_maps` for the per-forward call."""
     supports_concurrent_microbatches: bool = True
     graph_stability: str = "stable"
 
@@ -101,9 +101,9 @@ class EplbRoutingRuntimeBase(ABC):
     ) -> tuple[torch.Tensor | None, torch.Tensor | None]:
         """Per-expert replica shares and/or resolved physical ids for a batch.
 
-        Either tensor may be ``None``; the fused kernel then keeps its own
-        hash for that part. Returned shapes: shares ``[num_logical, slots]``,
-        ids the shape of ``topk_ids``.
+        Either tensor may be `None`; the fused kernel then keeps its own
+        hash for that part. Returned shapes: shares `[num_logical, slots]`,
+        ids the shape of `topk_ids`.
         """
 
     def resolve_shared_expert_rank(
@@ -113,21 +113,21 @@ class EplbRoutingRuntimeBase(ABC):
         layer_state: EplbLayerState,
         num_unpadded_tokens: torch.Tensor | None,
     ) -> torch.Tensor | None:
-        """Rank that serves each token's shared expert, or ``None`` for local."""
+        """Rank that serves each token's shared expert, or `None` for local."""
         return None
 
     def finalize_step_counts(self) -> None:  # noqa: B027 - optional hook
         """Called once per engine step before any layer routes."""
 
     def match_step_counts_collective(self) -> None:  # noqa: B027 - optional hook
-        """Issue the same collectives :meth:`finalize_step_counts` would, on
+        """Issue the same collectives `finalize_step_counts` would, on
         a dummy forward, so DP ranks without requests stay in lockstep."""
 
     def on_placement_committed(  # noqa: B027 - optional hook
         self, changed_layer_ids: list[int] | None = None
     ) -> None:
         """Weights moved and the live maps changed for these layers (all
-        layers when ``None``)."""
+        layers when `None`)."""
 
     def announce_initial_placement(self) -> None:  # noqa: B027 - optional hook
         """The state's initial maps are final; log or seed whatever is needed."""
@@ -136,7 +136,7 @@ class EplbRoutingRuntimeBase(ABC):
 class EplbConnectorBase(ABC):
     """One load-balancer connector per engine core.
 
-    Construct from :class:`EPLBConfig`; the classmethods answer without an
+    Construct from `EPLBConfig`; the classmethods answer without an
     instance so that configuration validation and layer construction can
     consult them before any engine exists.
     """
@@ -149,15 +149,15 @@ class EplbConnectorBase(ABC):
     def placement_policy(
         cls, eplb_config: EPLBConfig
     ) -> type[AbstractEplbPolicy] | None:
-        """Placement policy class the connector supplies, or ``None`` to keep
-        the built-in one selected by ``eplb_config.policy``."""
+        """Placement policy class the connector supplies, or `None` to keep
+        the built-in one selected by `eplb_config.policy`."""
         return None
 
     @classmethod
     def routing_capabilities(
         cls, eplb_config: EPLBConfig
     ) -> EplbRoutingCapabilities | None:
-        """Capabilities of the routing the config selects, or ``None`` when
+        """Capabilities of the routing the config selects, or `None` when
         the connector does no per-token routing (or cannot tell yet)."""
         return None
 
@@ -171,10 +171,10 @@ class EplbConnectorBase(ABC):
         num_logical_experts: int | None = None,
     ) -> str | None:
         """Why the configured routing cannot act on this deployment, or
-        ``None`` if it can. The framework disables routing and logs the
+        `None` if it can. The framework disables routing and logs the
         reason; placement is unaffected.
 
-        ``ep_size`` and ``num_logical_experts`` are supplied when the caller
+        `ep_size` and `num_logical_experts` are supplied when the caller
         knows them (the EP size from the configuration alone, the expert count
         once the model is known) so a policy with a layout precondition can
         state it early; a connector ignores what it does not need."""
@@ -199,9 +199,9 @@ class EplbConnectorBase(ABC):
         """Create the routing runtime against the engine's live EPLB state.
 
         The maps are the state's own tensors (updated in place on commit);
-        ``expert_weights``, ``expert_buffer`` and ``communicator`` are the
+        `expert_weights`, `expert_buffer` and `communicator` are the
         model's expert tensors and the state's staging buffer and P2P backend,
-        for a policy that moves weight between rearrangements. Returns ``None``
+        for a policy that moves weight between rearrangements. Returns `None`
         when the configuration asks for no per-token routing.
         """
 

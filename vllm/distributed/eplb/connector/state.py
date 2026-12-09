@@ -4,8 +4,8 @@
 
 Module-level because the placement policy vLLM runs is a classmethod with
 nowhere to hang an instance, and the router reaches the routing runtime from
-inside a kernel wrapper. Ownership is not module-level: ``EplbState`` creates
-the connector and ``reset_eplb_connector`` releases it.
+inside a kernel wrapper. Ownership is not module-level: `EplbState` creates
+the connector and `reset_eplb_connector` releases it.
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ def ensure_eplb_connector_initialized(
 ) -> EplbConnectorBase | None:
     """Create the engine's connector on first use.
 
-    Resolved through the factory from ``eplb_config.connector``; ``None`` when
-    no connector is configured. ``connector_cls`` builds that class instead,
+    Resolved through the factory from `eplb_config.connector`; `None` when
+    no connector is configured. `connector_cls` builds that class instead,
     for a connector's own entry points that run outside an engine (a placement
     policy called directly, as tests do).
     """
@@ -55,7 +55,7 @@ def has_eplb_connector() -> bool:
 
 
 def get_eplb_routing() -> EplbRoutingRuntimeBase | None:
-    """The bound routing runtime, or ``None`` when no connector routes."""
+    """The bound routing runtime, or `None` when no connector routes."""
     return None if _CONNECTOR is None else _CONNECTOR.routing
 
 

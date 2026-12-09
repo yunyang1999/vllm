@@ -34,9 +34,9 @@ class EplbConnectorFactory:
 
     @classmethod
     def get_connector_class(cls, eplb_config: EPLBConfig) -> type[EplbConnectorBase]:
-        """The class ``eplb_config.connector`` names.
+        """The class `eplb_config.connector` names.
 
-        With ``connector_module_path`` set, ``connector`` is the class name
+        With `connector_module_path` set, `connector` is the class name
         inside that module (a connector maintained outside the vLLM tree);
         otherwise it is a registered name.
         """

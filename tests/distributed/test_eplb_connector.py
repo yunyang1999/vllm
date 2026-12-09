@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 """The EPLB connector seam itself: registry, module-path loading, engine state
-and the ``policy: "evenmoe"`` alias. Needs no load balancer installed."""
+and the `policy: "evenmoe"` alias. Needs no load balancer installed."""
 
 import pytest
 import torch
@@ -23,7 +23,7 @@ from vllm.distributed.eplb.policy import EPLB_POLICIES, DefaultEplbPolicy
 class _Runtime(EplbRoutingRuntimeBase):
     requires_post_topk_routing = True
 
-    def resolve_routing(self, topk_ids, topk_weights, layer_state, num_unpadded):
+    def resolve_routing(self, topk_ids, topk_weights, layer_state, num_unpadded_tokens):
         return None, topk_ids
 
 

@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
-"""EvenMoE (``evenmoe``, formerly the MoE Load Balancer) as an EPLB connector.
+"""EvenMoE (`evenmoe`, formerly the MoE Load Balancer) as an EPLB connector.
 
 One balancer per engine, serving both placement and routing. SGLang gives an
 engine a single MoELoadBalancer and lets L1 and L2 share it; a throwaway
 instance per rebalance plus a second one for routing could not see each
 other's state, which rules out any policy whose placement decision depends on
 what routing observed. The connector is that single instance's owner: created
-by ``EplbState`` through :class:`EplbConnectorFactory`, released with it.
+by `EplbState` through `EplbConnectorFactory`, released with it.
 """
 
 from __future__ import annotations
@@ -30,13 +30,10 @@ from vllm.distributed.eplb.connector.evenmoe.runtime import (
     l2_inapplicable_reason,
     l2_pipeline_capabilities,
 )
-from vllm.logger import init_logger
 
 if TYPE_CHECKING:
     from vllm.config.parallel import EPLBConfig
     from vllm.distributed.eplb.policy import AbstractEplbPolicy
-
-logger = init_logger(__name__)
 
 
 class EvenMoeConnector(EplbConnectorBase):
@@ -55,11 +52,11 @@ class EvenMoeConnector(EplbConnectorBase):
     def _l1_policy() -> str:
         """The L1 planner vLLM selected, told to every balancer this connector builds.
 
-        vLLM picks L1 (``VLLM_EVENMOE_L1_ALGORITHM``) separately from the L2
+        vLLM picks L1 (`VLLM_EVENMOE_L1_ALGORITHM`) separately from the L2
         expression, so the balancer is constructed with it: its defaults
-        (``plan_initial_placement``, ``placement_logical_count``) then answer
+        (`plan_initial_placement`, `placement_logical_count`) then answer
         for the planner that will run, and EvenMoE's own L1/L2 compatibility
-        check sees the real pairing. ``inapplicable_reason`` has already
+        check sees the real pairing. `inapplicable_reason` has already
         refused a mismatch at configuration time, so the check here is a
         backstop, not the first line.
         """
@@ -168,10 +165,10 @@ class EvenMoeConnector(EplbConnectorBase):
     ) -> EplbRoutingRuntimeBase | None:
         """Create the routing runtime against this engine's balancer.
 
-        ``expert_weights`` is the model's own ``expert_weights`` (one entry per
-        MoE layer); ``expert_buffer`` and ``communicator`` are ``EplbState``'s
+        `expert_weights` is the model's own `expert_weights` (one entry per
+        MoE layer); `expert_buffer` and `communicator` are `EplbState`'s
         staging buffer and P2P backend for moving expert weight between ranks.
-        Only ``ultraep`` reads them -- the one policy that re-plans placement
+        Only `ultraep` reads them -- the one policy that re-plans placement
         often enough to need weight moved mid-run -- and it moves weight with
         this framework machinery rather than any of its own.
         """
@@ -212,7 +209,7 @@ class EvenMoeConnector(EplbConnectorBase):
         """Data view the named L1 planner solves from: "global" or "per_source_rank".
 
         The planner's own declaration, read through the balancer; it is what
-        ``EplbState.rearrange`` acts on when it chooses between a sum-reducing
+        `EplbState.rearrange` acts on when it chooses between a sum-reducing
         all-reduce ("global") and an all-gather that keeps the source-rank axis
         ("per_source_rank") of the load windows.
         """
@@ -233,7 +230,7 @@ class EvenMoeConnector(EplbConnectorBase):
 
         None means the planner has no layout of its own (every EPLB variant)
         and vLLM keeps its trivial initial placement. The plan is uncommitted,
-        like :meth:`plan_placement`'s: the caller moves the loaded weights into
+        like `plan_placement`'s: the caller moves the loaded weights into
         it and commits the maps. No quota is stashed for the router -- the
         initial plan publishes none, and the router keeps routing by the
         committed maps until the first solve does.
@@ -288,7 +285,7 @@ def current_evenmoe_connector() -> EvenMoeConnector:
     """The engine's EvenMoE connector, created from the current config on demand.
 
     The placement policy is a classmethod that vLLM calls at a rearrangement;
-    by then ``EplbState`` has created the connector. Creating it here covers a
+    by then `EplbState` has created the connector. Creating it here covers a
     policy run outside an engine (tests, offline scoring), the way the old
     module-level integration was created on first use.
     """
@@ -311,12 +308,9 @@ def current_evenmoe_connector() -> EvenMoeConnector:
             from vllm.config.parallel import EPLBConfig
 
             eplb_config = EPLBConfig()
-        connector = ensure_eplb_connector_initialized(
-            eplb_config, EvenMoeConnector
-        )
+        connector = ensure_eplb_connector_initialized(eplb_config, EvenMoeConnector)
     if not isinstance(connector, EvenMoeConnector):
         raise TypeError(
-            "The engine's EPLB connector is not EvenMoE: "
-            f"{type(connector).__name__}"
+            f"The engine's EPLB connector is not EvenMoE: {type(connector).__name__}"
         )
     return connector
